@@ -1,0 +1,18 @@
+{
+  "name": "task-1-data-model",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "node scripts/test.js",
+    "import": "node scripts/import.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "csv-parse": "^7.0.3",
+    "mongoose": "^9.13.6"
+  },
+  "private": true
+}
