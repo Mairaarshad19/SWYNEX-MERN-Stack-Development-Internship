@@ -1,3 +1,7 @@
+
+> task-1-data-model@1.0.0 import
+> node scripts/import.js
+
 Rows read: 24
 Listings saved: 24
 Providers: 3

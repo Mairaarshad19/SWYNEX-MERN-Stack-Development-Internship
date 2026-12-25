@@ -10,7 +10,7 @@ const Listing = require('../models/Listing');
 // Find a document by name, or create it
 const getId = async (Model, name) => {
   if (!name) return undefined; // lets the Listing "required" rule report it
-  const doc = await Model.findOneAndUpdate({ name }, { name }, { upsert: true, new: true });
+  const doc = await Model.findOneAndUpdate({ name }, { name }, { upsert: true, returnDocument: 'after' });
   return doc._id;
 };
 
