@@ -1,55 +1,72 @@
 # Task 1: Data model for a service marketplace
 
-Data model for marketplace listings, built with MongoDB and Mongoose. All data is synthetic.
+## The problem
 
-## Schema
+We got 24 marketplace listings in a CSV file. Each has an ID, provider, category, price and status.
 
-```mermaid
-erDiagram
-  PROVIDER ||--o{ LISTING : offers
-  CATEGORY ||--o{ LISTING : groups
-  PROVIDER { string name "unique" }
-  CATEGORY { string name "unique" }
-  LISTING {
-    string listing_id "unique, LISTING-0000"
-    objectId provider
-    objectId category
-    number price "greater than 0"
-    string status "open, pending, closed"
-  }
-```
+A CSV accepts anything: an empty price, a negative price, a status like "sold", or the same ID twice. The job was to design how this data should be stored, and to stop bad records from getting in.
 
-All listing fields are required. Unknown fields are rejected.
+## How I solved it
+
+I used MongoDB with Mongoose and split the data into three collections.
+
+![Data model](diagram/data-model.png)
+
+One provider can have many listings, and one category can have many listings. The editable diagram is in `diagram/data-model.drawio`.
+
+## Rules for a listing
+
+| Field | Rule |
+|---|---|
+| `listing_id` | required, unique, like `LISTING-0001` |
+| `provider` | required, points to a provider |
+| `category` | required, points to a category |
+| `price` | required, more than 0 |
+| `status` | required: `open`, `pending` or `closed` |
+
+Extra fields that are not in the model are rejected.
+
+## Why I chose this
+
+- **Separate providers and categories:** "Provider C" is stored once, so renaming it means changing one document.
+- **Mongoose:** MongoDB accepts almost any document by default. Mongoose lets me write the rules in code.
+- **Keeping `listing_id`:** MongoDB makes its own `_id`, but the original ID lets me match a record back to the CSV.
+- **Unique index:** the database itself blocks duplicate IDs.
+- **No default values:** a missing price is an error. Filling in 0 would hide the problem.
+
+## From input to output
+
+1. `data/practice-data.csv` is the original file and is never edited.
+2. `scripts/import.js` reads each row and creates its provider and category if needed.
+3. Mongoose checks the listing and saves it.
+
+Result: 24 listings, 3 providers and 4 categories.
 
 ## Run it
 
-You need Node.js 20+ and MongoDB running locally.
+Needs Node.js 20+ and MongoDB running on your computer.
 
 ```bash
 npm install
-npm run import   # data/practice-data.csv -> MongoDB (clears these 3 collections first)
-npm test         # 5 validation cases
+npm run import   # load the CSV (clears these 3 collections first)
+npm test         # run the validation cases
 ```
 
-## Workflow
+## Testing
 
-`data/practice-data.csv` → `scripts/import.js` → Mongoose validation → `providers`, `categories`, `listings`
+| Test | Input | Expected | Observed |
+|---|---|---|---|
+| T01 | valid listing | saved | saved |
+| T02 | missing price | rejected | rejected |
+| T03 | price -5 | rejected | rejected |
+| T04 | status "sold" | rejected | rejected |
+| T05 | duplicate ID | rejected | rejected |
 
-The CSV is never edited. Names of providers and categories become separate documents, and listings point to them by ID.
+Proof: [test log](evidence/test-log.txt), [import log](evidence/import-log.txt), [results CSV](evidence/validation-results.csv). Tested on MongoDB 8.0.
 
-## Decisions
+## Assumptions and limitations
 
-- Providers and categories have their own collections, so a name is stored once.
-- `listing_id` is kept from the source data next to MongoDB's `_id`.
-- `createdAt` and `updatedAt` are added automatically.
-- Assumptions are listed in [data/ASSUMPTIONS.md](data/ASSUMPTIONS.md).
-
-## Evidence
-
-[Import log](evidence/import-log.txt), [test log](evidence/test-log.txt), [results table](evidence/validation-results.csv). Tested with MongoDB 8.0.
-
-## Limitations
-
-- No users, bookings, payments or reviews: the input only describes listings.
+- Assumptions about the input are in [data/ASSUMPTIONS.md](data/ASSUMPTIONS.md).
+- The data has no users, bookings or payments, so they are not modelled.
 - Currency is not stored.
-- MongoDB does not enforce references, and the rules live in Mongoose, so direct database writes skip them.
+- The rules live in Mongoose (the unique index is in MongoDB), so writing straight to the database can skip them. MongoDB also does not check that a provider or category still exists.
