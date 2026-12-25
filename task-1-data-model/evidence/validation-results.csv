@@ -1,0 +1,6 @@
+test_id,test_case,expected,observed,pass_fail,evidence
+T01,Normal input,saved,saved,PASS,evidence/test-log.txt
+T02,Missing price,rejected,rejected,PASS,Listing validation failed: price: Path `price` is required.
+T03,Negative price,rejected,rejected,PASS,Listing validation failed: price: price must be greater than 0
+T04,Unknown status,rejected,rejected,PASS,Listing validation failed: status: `sold` is not a valid enum value for path `status`.
+T05,Duplicate listing_id,rejected,rejected,PASS,"E11000 duplicate key error collection: swynex_marketplace.listings index: listing_id_1 dup key: { listing_id: ""LISTING-9001"" }"

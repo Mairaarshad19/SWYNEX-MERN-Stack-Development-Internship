@@ -1,0 +1,9 @@
+T01 Normal input | expected: saved | observed: saved | PASS
+T02 Missing price | expected: rejected | observed: rejected | PASS
+    Listing validation failed: price: Path `price` is required.
+T03 Negative price | expected: rejected | observed: rejected | PASS
+    Listing validation failed: price: price must be greater than 0
+T04 Unknown status | expected: rejected | observed: rejected | PASS
+    Listing validation failed: status: `sold` is not a valid enum value for path `status`.
+T05 Duplicate listing_id | expected: rejected | observed: rejected | PASS
+    E11000 duplicate key error collection: swynex_marketplace.listings index: listing_id_1 dup key: { listing_id: "LISTING-9001" }
